@@ -32,10 +32,11 @@ val gameNavigationDataList = listOf(
         name = "Rommé",
         gameRoute = Route.RommeNav
     ),
-    GameNavigationData(
-        name = "Randomizer",
-        gameRoute = Route.RandomizerNav
-    ),
+    // Not really implemented
+//    GameNavigationData(
+//        name = "Randomizer",
+//        gameRoute = Route.RandomizerNav
+//    ),
     GameNavigationData(
         name = "Statistik",
         gameRoute = Route.Before.Statistics
