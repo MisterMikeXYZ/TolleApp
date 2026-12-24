@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.UUID
+import java.util.*
 
 class Flip7ViewModel(
     private val gameRepo: Flip7Repository,
@@ -341,8 +341,9 @@ class Flip7ViewModel(
 
         if (rounds.isEmpty()) return
 
-        val hasInProgressTail = rounds.last().scores.isEmpty()
-        val lastCommittedIndex = if (hasInProgressTail) rounds.lastIndex - 1 else rounds.lastIndex
+        // The last round is the in-progress one, so the last committed round sits before
+        // it — unless the game is finished, where the last round itself is the committed one.
+        val lastCommittedIndex = if (s.isFinished) rounds.lastIndex else rounds.lastIndex - 1
         if (lastCommittedIndex < 0) return
 
         val lastCommitted = rounds[lastCommittedIndex]
@@ -354,10 +355,9 @@ class Flip7ViewModel(
             gameRepo.unfinishGame(s.gameId)
         }
 
-        if (hasInProgressTail) {
-            gameRepo.removeLastRound(s.gameId) // removes empty (n+1)
-        }
-        gameRepo.removeLastRound(s.gameId)     // removes committed (n)
+        // Removes only the in-progress tail (or, when finished, the empty tail still in the
+        // DB); the reopened round stays persisted as the current round.
+        gameRepo.removeLastRound(s.gameId)
 
         gameRepo.clearWinner(s.gameId)
 
@@ -367,7 +367,8 @@ class Flip7ViewModel(
             }
         }
 
-        val newCurrentRound = lastCommitted.copy(scores = emptyMap())
+        // Keep the submitted scores so the input fields stay filled after undo.
+        val newCurrentRound = lastCommitted
         val newRounds = buildList {
             addAll(rounds.take(lastCommittedIndex))
             add(newCurrentRound)
