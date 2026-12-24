@@ -26,8 +26,9 @@ android {
         applicationId = "de.michael.tolleapp"
         minSdk = 31
         targetSdk = 37
-        versionCode = 3
+        versionCode = 4
         versionName = "1.0.0"
+        versionNameSuffix = "-beta4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -64,6 +65,7 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

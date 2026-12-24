@@ -349,8 +349,9 @@ class SkyjoViewModel(
 
         if (rounds.isEmpty()) return
 
-        val hasInProgressTail = rounds.last().scores.isEmpty()
-        val lastCommittedIndex = if (hasInProgressTail) rounds.lastIndex - 1 else rounds.lastIndex
+        // The last round is the in-progress one, so the last committed round sits before
+        // it — unless the game is finished, where the last round itself is the committed one.
+        val lastCommittedIndex = if (s.isGameEnded) rounds.lastIndex else rounds.lastIndex - 1
         if (lastCommittedIndex < 0) return
 
         val lastCommitted = rounds[lastCommittedIndex]
@@ -362,9 +363,8 @@ class SkyjoViewModel(
             gameRepo.unfinishGame(s.currentGameId)
         }
 
-        if (hasInProgressTail) {
-            gameRepo.removeLastRound(s.currentGameId)
-        }
+        // Removes only the in-progress tail (or, when finished, the empty tail still in the
+        // DB); the reopened round stays persisted as the current round.
         gameRepo.removeLastRound(s.currentGameId)
 
         gameRepo.clearWinnersAndLosers(s.currentGameId, s.selectedPlayerIds.filterNotNull())
@@ -375,7 +375,8 @@ class SkyjoViewModel(
             }
         }
 
-        val newCurrentRound = lastCommitted.copy(scores = emptyMap())
+        // Keep the submitted scores so the input fields stay filled after undo.
+        val newCurrentRound = lastCommitted
         val newRounds = buildList {
             addAll(rounds.take(lastCommittedIndex))
             add(newCurrentRound)

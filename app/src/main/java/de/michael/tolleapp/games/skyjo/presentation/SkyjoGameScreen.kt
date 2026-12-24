@@ -146,16 +146,18 @@ fun SkyjoGameScreen(
                     }
                 },
                 actions = {
-                    val hasAtLeastOneRound = !state.rounds.firstOrNull()?.scores.isNullOrEmpty()
+                    // Undo is possible while a committed round exists: any round before the
+                    // in-progress last one, or the last round itself when the game is finished.
+                    val canUndoLastRound = state.isGameEnded || state.rounds.size > 1
                     IconButton(
                         onClick = { onAction(SkyjoAction.UndoLastRound) },
-                        enabled = hasAtLeastOneRound
+                        enabled = canUndoLastRound
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Undo,
                             contentDescription = "Undo",
                             tint =  MaterialTheme.colorScheme.onSurface.copy(
-                                alpha = if (!hasAtLeastOneRound) 0.3f else 1f
+                                alpha = if (!canUndoLastRound) 0.3f else 1f
                             )
                         )
                     }
