@@ -26,9 +26,9 @@ android {
         applicationId = "de.michael.tolleapp"
         minSdk = 31
         targetSdk = 37
-        versionCode = 4
+        versionCode = 5
         versionName = "1.0.0"
-        versionNameSuffix = "-beta4"
+//        versionNameSuffix = "-beta4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
